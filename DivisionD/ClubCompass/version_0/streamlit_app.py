@@ -56,64 +56,48 @@ def display_format(row):
 st.set_page_config(page_title="Division D Club Compass · Alpha", layout="wide")
 logo = Path(__file__).with_name("compass_logo.svg").read_bytes()
 logo_src = "data:image/svg+xml;base64," + b64encode(logo).decode("ascii")
-with st.container(key="compass-banner"):
-    st.html("""
-    <style>
-    [data-testid="stHeader"],
-    [data-testid="stToolbar"], [data-testid="stDecoration"], #MainMenu,
-    [data-testid="stStatusWidget"] {
-        display: none !important;
-    }
-    [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
-        background-color: #edf4f6;
-    }
-    [data-testid="stMainBlockContainer"] {
-        padding-top: 1rem;
-    }
-    .st-key-compass-banner {
-        position: sticky;
-        top: 0;
-        z-index: 1000;
-        background-color: #edf4f6;
-        padding: .4rem 0;
-    }
-    .st-key-compass-filters {
-        background-color: #fff;
-        border-radius: 14px;
-    }
-    .compass-hero {
-        display: flex; align-items: center; justify-content: space-between;
-        gap: 1rem; padding: .8rem clamp(1rem, 3vw, 2rem); border-radius: 16px;
-        background: linear-gradient(120deg, #082b3a, #00506a); color: #fff;
-        margin-bottom: .65rem;
-    }
-    .compass-hero h1 {
-        color: #fff; padding: 0; margin: .2rem 0 .35rem;
-        font-size: clamp(1.65rem, 3vw, 2.6rem); line-height: 1.08;
-    }
-    .compass-hero p { color: #d8edf2; margin: 0; font-size: 1.05rem; }
-    .compass-hero .compass-alpha-note { font-size: .8rem; color: #f5d782; margin-top: .4rem; }
+st.html("""
+<style>
+[data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+    background-color: #edf4f6;
+}
+.st-key-compass-filters {
+    background-color: #fff;
+    border-radius: 14px;
+}
+.compass-hero {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem; padding: .8rem clamp(1rem, 3vw, 2rem); border-radius: 16px;
+    background: linear-gradient(120deg, #082b3a, #00506a); color: #fff;
+    margin-bottom: .65rem;
+}
+.compass-hero h1 {
+    color: #fff; padding: 0; margin: .2rem 0 .35rem;
+    font-size: clamp(1.65rem, 3vw, 2.6rem); line-height: 1.08;
+}
+.compass-hero p { color: #d8edf2; margin: 0; font-size: 1.05rem; }
+.compass-hero .compass-alpha-note { font-size: .8rem; color: #f5d782; margin-top: .4rem; }
 .compass-kicker { color: #f5d782; letter-spacing: .15em; font-size: .75rem; font-weight: 700; }
-    .compass-hero .compass-logo {
-        width: clamp(74px, 10vw, 116px); height: auto; flex-shrink: 0;
-        filter: drop-shadow(0 10px 16px #031d2b80);
-    }
-    @media (max-width: 560px) {
-        .compass-hero { gap: .65rem; }
-        .compass-hero .compass-logo { width: clamp(54px, 13vw, 74px); }
-        .compass-hero h1 { font-size: clamp(1.35rem, 6vw, 2rem); overflow-wrap: anywhere; }
-    }
-    </style>
-    <header class="compass-hero">
-        <div>
-            <div class="compass-kicker">DISTRICT 220 · DIVISION D</div>
-            <h1>Division D Club Compass · Alpha</h1>
-            <p>Discover Toastmasters clubs that fit your interests and schedule.</p>
+.compass-hero .compass-logo {
+    width: clamp(74px, 10vw, 116px); height: auto; flex-shrink: 0;
+    filter: drop-shadow(0 10px 16px #031d2b80);
+}
+@media (max-width: 560px) {
+    .compass-hero { gap: .65rem; }
+    .compass-hero .compass-logo { width: clamp(54px, 13vw, 74px); }
+    .compass-hero h1 { font-size: clamp(1.35rem, 6vw, 2rem); overflow-wrap: anywhere; }
+}
+</style>
+<header class="compass-hero">
+    <div>
+        <div class="compass-kicker">DISTRICT 220 · DIVISION D</div>
+        <h1>Division D Club Compass · Alpha</h1>
+        <p>Discover Toastmasters clubs that fit your interests and schedule.</p>
             <p class="compass-alpha-note">Experimental prototype · Not an official District 220 product</p>
-        </div>
-        <img class="compass-logo" src="COMPASS_LOGO_SRC" alt="" width="180" height="180">
-    </header>
-    """.replace("COMPASS_LOGO_SRC", logo_src))
+    </div>
+    <img class="compass-logo" src="COMPASS_LOGO_SRC" alt="" width="180" height="180">
+</header>
+""".replace("COMPASS_LOGO_SRC", logo_src))
 if not MEETINGS_CSV.exists():
     st.info("Generate the meetings CSV first: python3 meeting_events.py --month 2026-11 --export")
     st.stop()
@@ -214,18 +198,20 @@ with st.container(border=True, key="compass-filters"):
             step=timedelta(minutes=1), format="h:mm A", key=f"filter_time_{revision}",
             label_visibility="collapsed",
         )
-        days_label, days_input = month_col.columns([1, 3], vertical_alignment="center")
+        days_col, format_col, _ = st.columns([3, 3, 2], vertical_alignment="center")
+        days_label, days_input = days_col.columns([1, 3], vertical_alignment="center")
         days_label.markdown("Days")
         with days_input.container(horizontal=True, gap="small"):
             selected = {i for i in calendar_weekday_order
                         if st.checkbox(weekdays[i][:3], key=f"filter_day_{i}_{revision}")}
-        days_input.caption("No days checked = all days.")
-        format_label, format_input = time_col.columns([2, 3], vertical_alignment="center")
+        format_label, format_input = format_col.columns([2, 3], vertical_alignment="center")
         format_label.markdown("Meeting format")
         with format_input.container(horizontal=True, gap="small"):
             formats = {column for column, label in zip(FORMAT_COLUMNS, ("Virtual", "In-Person"))
                        if st.checkbox(label, key=f"format_{column}_{revision}")}
-        interest_label, interest_input = time_col.columns([2, 3], vertical_alignment="center")
+    if not by_area:
+        _, interests_col, reset_col = st.columns([3, 3, 2], vertical_alignment="center")
+        interest_label, interest_input = interests_col.columns([2, 3], vertical_alignment="center")
         interest_label.markdown("Interests")
         available_tags = sorted({tag for row in rows for tag in interest_tags(row)},
                                 key=str.casefold)
@@ -233,8 +219,11 @@ with st.container(border=True, key="compass-filters"):
             "Search by interest", available_tags, placeholder="Search by interest",
             key=f"filter_interests_{revision}", label_visibility="collapsed",
         )
-    with st.container(horizontal=True, horizontal_alignment="right"):
-        st.button("Reset filters", on_click=reset_filters)
+        with reset_col.container(horizontal=True, horizontal_alignment="right"):
+            st.button("Reset filters", on_click=reset_filters)
+    else:
+        with st.container(horizontal=True, horizontal_alignment="right"):
+            st.button("Reset filters", on_click=reset_filters)
 
 by_day = defaultdict(list)
 for row in rows:
