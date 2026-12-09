@@ -127,7 +127,7 @@ def show_quick_tour():
 
 with feedback_col:
     with st.container(horizontal=True, horizontal_alignment="right"):
-        if st.button("▶ Quick tour · 28 sec"):
+        if st.button("▶ Quick tour · 30 sec"):
             show_quick_tour()
         feedback_file = MEETINGS_CSV.with_name("feedback_form.txt")
         if feedback_file.exists():
