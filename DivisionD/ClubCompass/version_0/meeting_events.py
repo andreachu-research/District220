@@ -17,7 +17,8 @@ FORMAT_COLUMNS = ("Option_Virtual", "Option_InPerson")
 LOCATION_COLUMN = "InPerson_Location"
 ADDRESS_COLUMN = "Address"
 IN_PERSON_COLUMNS = (LOCATION_COLUMN, ADDRESS_COLUMN)
-MEETING_METADATA = (*FORMAT_COLUMNS, *IN_PERSON_COLUMNS)
+GROUP_COLUMNS = ("Division", "Area")
+MEETING_METADATA = (*FORMAT_COLUMNS, *IN_PERSON_COLUMNS, *GROUP_COLUMNS, "Website", "Tags")
 
 
 def fetch(url):
@@ -113,7 +114,7 @@ def read_meeting_sources(csv_path, url_column, enabled_column="Meetings_Bin", *,
             parts = urlsplit(url)
             if parts.scheme in {"http", "https"} and parts.netloc:
                 metadata = {name: (row.get(headers.get(name.casefold())) or "").strip()
-                            for name in FORMAT_COLUMNS}
+                            for name in (*FORMAT_COLUMNS, *GROUP_COLUMNS, "Website", "Tags")}
                 in_person = metadata["Option_InPerson"].casefold() == "yes"
                 metadata.update({
                     name: (row.get(headers.get(name.casefold())) or "").strip() if in_person else ""
