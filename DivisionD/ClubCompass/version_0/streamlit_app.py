@@ -53,7 +53,11 @@ def display_format(row):
     }[virtual, in_person]
 
 
-st.set_page_config(page_title="Division D Club Compass · Alpha", layout="wide")
+st.set_page_config(
+    page_title="Club Compass",
+    page_icon=Path(__file__).with_name("compass_logo.svg").read_text(encoding="utf-8"),
+    layout="wide",
+)
 logo = Path(__file__).with_name("compass_logo.svg").read_bytes()
 logo_src = "data:image/svg+xml;base64," + b64encode(logo).decode("ascii")
 st.html("""
